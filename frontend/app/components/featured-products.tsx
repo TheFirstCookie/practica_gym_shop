@@ -78,11 +78,15 @@ export function FeaturedProducts({ products }: { products: ProductSummary[] }) {
             inert={slide !== active}
             prefetch={false}
           >
-            <ProductImage src={product.image} alt="" priority={slide === 0} />
+            <div className="hero-product-photo">
+              <ProductImage src={product.image} alt="" priority={slide === 0} />
+            </div>
             <div className="hero-product-panel">
+              <div className="hero-product-info">
+                <strong>{product.name}</strong>
+                <small>{formatProductPrice(product)} - {product.stock} in stock</small>
+              </div>
               {product.tag && <TagBadge tag={product.tag} />}
-              <strong>{product.name}</strong>
-              <small>{formatProductPrice(product)} - {product.stock} in stock</small>
             </div>
           </Link>
         ))}

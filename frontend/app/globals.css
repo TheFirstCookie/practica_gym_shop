@@ -779,8 +779,8 @@ h2 {
 }
 
 .hero-product {
-  position: relative;
-  display: block;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   flex: 0 0 100%;
   min-width: 0;
   min-height: clamp(320px, 33vw, 430px);
@@ -790,15 +790,19 @@ h2 {
   border: 1px solid var(--brand-line);
 }
 
-.hero-product img {
+.hero-product-photo {
+  position: relative;
+  background: #ddd6d1;
+}
+
+.hero-product-photo > img {
+  object-fit: contain;
   filter: saturate(0.9) contrast(1.02);
 }
 
-/* The hero and product-page frames get their size from the layout, never from the photo:
-   the image (or placeholder) is laid over the frame and cropped to fill it, so a tall or
-   oversized upload can't stretch the page. */
-.hero-product > img,
-.hero-product > .image-placeholder,
+/* Keep the image or placeholder inside the frame sized by the layout. */
+.hero-product-photo > img,
+.hero-product-photo > .image-placeholder,
 .detail-image > img,
 .detail-image > .image-placeholder {
   position: absolute;
@@ -806,15 +810,26 @@ h2 {
 }
 
 .hero-product-panel {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  display: grid;
-  gap: 6px;
-  width: min(310px, calc(100% - 36px));
-  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
   background: var(--product-panel);
   border-left: 5px solid var(--brand);
+}
+
+.hero-product-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hero-product-panel .tag-badge {
+  flex: none;
+  max-width: 38%;
+  overflow-wrap: anywhere;
 }
 
 /* Tag badges: tone comes from the tag text (see tag-badge.tsx). */
