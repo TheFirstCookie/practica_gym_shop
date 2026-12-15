@@ -4,7 +4,8 @@ import { storePerks } from "@/lib/store-info";
 
 // The track holds the list twice and slides by half its width, so the loop is seamless.
 export function MarqueeStrip({ categories }: { categories: Category[] }) {
-  const items = [...storePerks.map((perk) => perk.title), ...categories.map((c) => c.name)];
+  const perks = storePerks.filter((perk) => perk.id !== "shipping");
+  const items = [...perks.map((perk) => perk.title), ...categories.map((category) => category.name)];
 
   return (
     <div className="marquee" role="presentation">

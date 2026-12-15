@@ -554,16 +554,23 @@ button.account-pill {
   }
 }
 
+.home-opening {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
 .hero-grid {
   position: relative;
   isolation: isolate;
   /* Clips the glow so it never causes sideways scroll. */
   overflow: clip;
   display: grid;
+  flex: 1;
+  align-content: center;
   grid-template-columns: minmax(0, 0.9fr) minmax(320px, 1.1fr);
-  gap: clamp(22px, 4vw, 56px);
-  min-height: 72vh;
-  padding: clamp(34px, 6vw, 78px) clamp(18px, 4vw, 54px) 28px;
+  gap: clamp(20px, 3vw, 44px);
+  padding: clamp(22px, 3vw, 44px) clamp(18px, 4vw, 54px) 24px;
 }
 
 /* One soft ember glow behind the hero image; the only decorative gradient on the page. */
@@ -584,11 +591,33 @@ button.account-pill {
   max-width: 660px;
 }
 
+.hero-copy h1 {
+  margin-bottom: 16px;
+  font-size: clamp(2.85rem, 6.3vw, 5.5rem);
+  line-height: 0.94;
+}
+
+@media (min-width: 961px) and (min-height: 650px) {
+  .hero-grid {
+    padding-block: clamp(16px, 3svh, 32px);
+  }
+
+  .hero-copy h1 {
+    /* Five lines at 0.88em leave room for the header, actions and stats. */
+    font-size: min(8vw, calc((100svh - 20rem) / 4.4), 7.4rem);
+    line-height: 0.88;
+  }
+
+  .hero-copy h1 span {
+    display: block;
+  }
+}
+
 .hero-stats {
   display: flex;
   gap: clamp(20px, 4vw, 44px);
-  margin: 36px 0 0;
-  padding-top: 22px;
+  margin: 22px 0 0;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -603,7 +632,7 @@ button.account-pill {
   margin: 4px 0 0;
   color: var(--brand);
   font-family: var(--font-stack-display);
-  font-size: 2.4rem;
+  font-size: 1.9rem;
   line-height: 1;
 }
 
@@ -644,18 +673,11 @@ h2 {
   line-height: 1;
 }
 
-.hero-text {
-  max-width: 520px;
-  color: var(--body-text);
-  font-size: 1.08rem;
-  line-height: 1.65;
-}
-
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 18px;
 }
 
 .button {
@@ -700,14 +722,72 @@ h2 {
   border-color: var(--brand);
 }
 
+.hero-featured {
+  display: grid;
+  align-self: center;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+}
+
+.hero-featured-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  box-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-featured-track {
+    scroll-behavior: auto;
+  }
+}
+
+.hero-featured-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.hero-featured-controls button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-featured-controls button::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--muted);
+  content: "";
+}
+
+.hero-featured-controls button:hover::before,
+.hero-featured-controls button[aria-current="true"]::before {
+  background: var(--brand);
+}
+
+.hero-featured-controls button[aria-current="true"]::before {
+  width: 18px;
+}
+
 .hero-product {
   position: relative;
   display: block;
-  min-height: 480px;
+  flex: 0 0 100%;
+  min-width: 0;
+  min-height: clamp(320px, 33vw, 430px);
   overflow: hidden;
+  scroll-snap-align: start;
   background: var(--surface-2);
   border: 1px solid var(--brand-line);
-  box-shadow: var(--shadow);
 }
 
 .hero-product img {
@@ -1468,7 +1548,9 @@ h2 {
 .marquee-list {
   display: flex;
   align-items: center;
+  justify-content: space-around;
   gap: 28px;
+  min-width: 100vw;
   margin: 0;
   padding: 14px 14px 14px 0;
   list-style: none;
@@ -2531,9 +2613,12 @@ h2 {
     position: static;
   }
 
-  .hero-product,
   .detail-image {
     min-height: 440px;
+  }
+
+  .hero-product {
+    min-height: clamp(235px, 42vw, 325px);
   }
 
   .category-strip,
@@ -2591,22 +2676,23 @@ h2 {
     left: auto;
   }
 
-  .hero-grid {
-    min-height: auto;
-  }
-
   h1 {
     font-size: 3.1rem;
+  }
+
+  .hero-actions {
+    column-gap: 8px;
+  }
+
+  .hero-actions .button {
+    padding-inline: 12px;
+    font-size: 0.9rem;
   }
 
   .category-strip,
   .product-grid,
   .mini-grid {
     grid-template-columns: 1fr;
-  }
-
-  .hero-stats dd {
-    font-size: 2rem;
   }
 
   .featured-card {

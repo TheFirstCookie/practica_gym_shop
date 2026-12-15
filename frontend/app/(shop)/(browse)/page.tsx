@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Zap } from "lucide-react";
 import { getCategories, listProducts } from "@/lib/api/catalog";
-import { formatProductPrice } from "@/lib/format";
 import {
   PAGE_SIZE,
   hasActiveFilters,
@@ -13,12 +12,13 @@ import {
 import { SiteHeader } from "@/app/components/site-header";
 import { FilterBar } from "@/app/components/filter-bar";
 import { ProductGrid } from "@/app/components/product-grid";
-import { ProductImage } from "@/app/components/product-image";
 import { Pagination } from "@/app/components/pagination";
 import { FaqSection } from "@/app/components/faq-section";
 import { MarqueeStrip } from "@/app/components/marquee-strip";
 import { PerksBand } from "@/app/components/perks-band";
-import { TagBadge } from "@/app/components/tag-badge";
+import { FeaturedProducts } from "@/app/components/featured-products";
+
+const FEATURED_COUNT = 6;
 
 export const metadata: Metadata = {
   // Filters and pages (?brand=, ?sort=, ?page=) are variants of the home page.
@@ -34,70 +34,62 @@ export default async function Home({ searchParams }: HomeProps) {
   const filters = parseFilters(params);
   const page = parsePage(params);
 
-  // The default catalog already starts with the hero's featured product.
+  // Reuse the default catalog for the hero when it is already in featured order.
   const featureFirst = !hasActiveFilters(filters) && page === 1;
   const [categories, featured, catalog] = await Promise.all([
     getCategories(),
-    featureFirst ? null : listProducts({ pageSize: 1 }),
+    featureFirst ? null : listProducts({ pageSize: FEATURED_COUNT }),
     listProducts({ brands: filters.brands, sort: filters.sort, page, pageSize: PAGE_SIZE })
   ]);
 
   const heroCatalog = featured ?? catalog;
-  const hero = heroCatalog.data[0];
   const totalProducts = heroCatalog.meta.pagination.total;
   const brandCount = heroCatalog.meta.facets.brands.filter((brand) => brand.count > 0).length;
 
   return (
     <main>
-      <SiteHeader />
+      <div className="home-opening">
+        <SiteHeader />
 
-      <section className="hero-grid" aria-labelledby="home-title">
-        <div className="hero-copy">
-          <p className="eyebrow">Training gear for serious daily use</p>
-          <h1 id="home-title">Build the room before the routine breaks.</h1>
-          <p className="hero-text">
-            Strength equipment, conditioning tools, recovery staples, and smart storage selected
-            for home gyms and compact studios.
-          </p>
-          <div className="hero-actions">
-            <Link href="#catalog" className="button primary">
-              <span>Shop catalog</span>
-              <ArrowRight size={18} />
-            </Link>
-            <Link href="/category/strength" className="button secondary">
-              <Zap size={18} />
-              <span>Strength picks</span>
-            </Link>
+        <section className="hero-grid" aria-labelledby="home-title">
+          <div className="hero-copy">
+            <p className="eyebrow">Training gear for serious daily use</p>
+            <h1 id="home-title">
+              <span>Build the</span>{" "}
+              <span>room</span>{" "}
+              <span>before the</span>{" "}
+              <span>routine</span>{" "}
+              <span>breaks.</span>
+            </h1>
+            <div className="hero-actions">
+              <Link href="#catalog" className="button primary">
+                <span>Shop catalog</span>
+                <ArrowRight size={18} />
+              </Link>
+              <Link href="/category/strength" className="button secondary">
+                <Zap size={18} />
+                <span>Strength picks</span>
+              </Link>
+            </div>
+            <dl className="hero-stats">
+              <div>
+                <dt>Products</dt>
+                <dd>{totalProducts}</dd>
+              </div>
+              <div>
+                <dt>Brands</dt>
+                <dd>{brandCount}</dd>
+              </div>
+              <div>
+                <dt>Categories</dt>
+                <dd>{categories.length}</dd>
+              </div>
+            </dl>
           </div>
-          <dl className="hero-stats">
-            <div>
-              <dt>Products</dt>
-              <dd>{totalProducts}</dd>
-            </div>
-            <div>
-              <dt>Brands</dt>
-              <dd>{brandCount}</dd>
-            </div>
-            <div>
-              <dt>Categories</dt>
-              <dd>{categories.length}</dd>
-            </div>
-          </dl>
-        </div>
 
-        {hero && (
-          <Link href={`/product/${hero.slug}`} className="hero-product">
-            <ProductImage src={hero.image} alt={hero.name} priority />
-            <div className="hero-product-panel">
-              {hero.tag && <TagBadge tag={hero.tag} />}
-              <strong>{hero.name}</strong>
-              <small>
-                {formatProductPrice(hero)} - {hero.stock} in stock
-              </small>
-            </div>
-          </Link>
-        )}
-      </section>
+          <FeaturedProducts products={heroCatalog.data.slice(0, FEATURED_COUNT)} />
+        </section>
+      </div>
 
       <MarqueeStrip categories={categories} />
 
