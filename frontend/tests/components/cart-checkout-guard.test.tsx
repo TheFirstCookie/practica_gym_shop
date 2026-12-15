@@ -6,7 +6,7 @@ vi.mock("@/app/components/cart-provider", () => ({ useCart: () => ({
   setQuantity: vi.fn(), remove: vi.fn()
 }) }));
 vi.mock("@/app/components/use-cart-products", () => ({ useCartProducts: () => ({
-  products: { loaded: { ...bumperPlate, slug: "loaded", stock: 10, hasVariants: false, variants: [] } },
+  products: new Map([["loaded", { ...bumperPlate, slug: "loaded", stock: 10, hasVariants: false, variants: [] }]]),
   loading: false, failed: true, retry: vi.fn()
 }) }));
 vi.mock("@/app/components/customer-session", () => ({

@@ -42,14 +42,14 @@ export function CartView({ checkoutCancelled = false }: CartViewProps) {
     const sessionId = takePendingCheckout();
     if (sessionId) {
       abandonCheckoutSession(sessionId).then(() => retry()).catch((error: unknown) => {
-        // Not fatal: Stripe expires the session within 30 minutes anyway.
+        // Stripe will release the reservation when the session expires.
         console.warn("Couldn't release the abandoned checkout", error);
       });
     }
   }, [checkoutCancelled, retry]);
 
   const items: CartItem[] = lines.map((line) => {
-    const product = products[line.slug];
+    const product = products.get(line.slug);
     return { ...line, product, purchase: product ? resolveLine(product, line) : null };
   });
   const purchasable = items.filter((item): item is PurchasableItem =>
@@ -61,7 +61,7 @@ export function CartView({ checkoutCancelled = false }: CartViewProps) {
   // Stock may have dropped since the item was added: trim the saved quantity to what's left.
   useEffect(() => {
     for (const line of lines) {
-      const product = products[line.slug];
+      const product = products.get(line.slug);
       const purchase = product ? resolveLine(product, line) : null;
       if (purchase && purchase.stock > 0 && line.quantity > purchase.stock) {
         setQuantity(line, purchase.stock);

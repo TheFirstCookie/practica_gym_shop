@@ -96,7 +96,8 @@ export function SearchBar({ initialQuery = "" }: { initialQuery?: string }) {
   const query = value.trim();
   const { products: suggestions, total, loading, failed } = useProductSuggestions(
     query,
-    SUGGESTION_LIMIT
+    SUGGESTION_LIMIT,
+    open
   );
   const resultsHref = `/search?q=${encodeURIComponent(query)}`;
 
@@ -226,7 +227,7 @@ export function SearchBar({ initialQuery = "" }: { initialQuery?: string }) {
           aria-autocomplete="list"
           aria-expanded={showPanel}
           aria-controls={listId}
-          aria-activedescendant={showPanel && active >= 0 ? optionId(active) : undefined}
+          aria-activedescendant={showPanel && active >= 0 && active < optionCount ? optionId(active) : undefined}
           onChange={(event) => {
             setValue(event.target.value);
             setOpen(true);

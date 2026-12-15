@@ -64,6 +64,11 @@ describe("apiRequest", () => {
     mockFetch(new Response("Bad gateway", { status: 502 }));
     await expect(apiRequest("/health")).rejects.toMatchObject({ status: 502, code: "http_error" });
   });
+
+  it("reports malformed JSON in a successful response consistently", async () => {
+    mockFetch(new Response("Unexpected HTML"));
+    await expect(apiRequest("/products")).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
 });
 
 describe("toCartProblem", () => {

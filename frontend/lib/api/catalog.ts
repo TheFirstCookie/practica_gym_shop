@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { ApiError, apiRequest } from "./client";
 import type {
   Brand,
@@ -23,6 +24,7 @@ export type ProductListParams = {
   sort?: ProductSort;
   page?: number;
   pageSize?: number;
+  facets?: false;
 };
 
 /** Resolves to null on 404, so pages can call notFound() instead of catching. */
@@ -35,10 +37,10 @@ async function orNull<T>(request: Promise<T>): Promise<T | null> {
   }
 }
 
-export async function getCategories(): Promise<Category[]> {
+export const getCategories = cache(async (): Promise<Category[]> => {
   const { data } = await apiRequest<DataEnvelope<Category[]>>("/categories", catalogCache);
   return data;
-}
+});
 
 /**
  * Categories for the header menu and footer. Never throws: navigation should still render
@@ -76,19 +78,20 @@ export function listProducts(params: ProductListParams = {}, signal?: AbortSigna
       q: params.q,
       sort: params.sort === "featured" ? undefined : params.sort,
       page: params.page === 1 ? undefined : params.page,
-      pageSize: params.pageSize
+      pageSize: params.pageSize,
+      facets: params.facets
     }
   });
 }
 
-export async function getProduct(slug: string, signal?: AbortSignal): Promise<Product | null> {
+export const getProduct = cache(async (slug: string, signal?: AbortSignal): Promise<Product | null> => {
   const result = await orNull(
     apiRequest<DataEnvelope<Product>>(`/products/${encodeURIComponent(slug)}`, { ...catalogCache, signal })
   );
   if (!result) return null;
   // A response cached before the API had variants (up to a minute after it's deployed) has none.
   return { ...result.data, variants: result.data.variants ?? [] };
-}
+});
 
 export async function getRelatedProducts(slug: string, limit = 3): Promise<ProductSummary[]> {
   const { data } = await apiRequest<DataEnvelope<ProductSummary[]>>(

@@ -26,20 +26,21 @@ export type Suggestions = {
  * requests that a newer keystroke made obsolete, and keeps the last results on screen
  * while the next ones load so the list doesn't flicker.
  */
-export function useProductSuggestions(query: string, limit: number): Suggestions {
+export function useProductSuggestions(query: string, limit: number, open: boolean): Suggestions {
   const [result, setResult] = useState<Result | null>(null);
 
   useEffect(() => {
-    if (!query) {
+    if (!query || !open) {
       return;
     }
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
-      listProducts({ q: query, pageSize: limit }, controller.signal)
-        .then((list) =>
-          setResult({ query, products: list.data, total: list.meta.pagination.total, failed: false })
-        )
+      listProducts({ q: query, pageSize: limit, facets: false }, controller.signal)
+        .then((list) => {
+          if (controller.signal.aborted) return;
+          setResult({ query, products: list.data, total: list.meta.pagination.total, failed: false });
+        })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
           console.error("Search suggestions failed", error);
@@ -51,7 +52,7 @@ export function useProductSuggestions(query: string, limit: number): Suggestions
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [query, limit]);
+  }, [query, limit, open]);
 
   return {
     products: result?.products ?? [],

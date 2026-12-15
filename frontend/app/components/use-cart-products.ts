@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { getProduct } from "@/lib/api/catalog";
 import type { Product } from "@/lib/api/types";
 
-/** Per-slug lookup state: a product, `null` when it no longer exists, or missing while loading. */
-type ProductsBySlug = Record<string, Product | null>;
+/** Missing entries are still loading. null means unavailable, undefined means the fetch failed. */
+type ProductsBySlug = ReadonlyMap<string, Product | null | undefined>;
 
 export type CartProducts = {
   products: ProductsBySlug;
@@ -20,11 +20,10 @@ export type CartProducts = {
  * Pass each slug once, even when several variants of it are in the cart.
  */
 export function useCartProducts(slugs: string[]): CartProducts {
-  const [products, setProducts] = useState<ProductsBySlug>({});
-  const [failedSlugs, setFailedSlugs] = useState<string[]>([]);
+  const [products, setProducts] = useState<ProductsBySlug>(() => new Map());
   const [attempt, setAttempt] = useState(0);
 
-  const missing = slugs.filter((slug) => !(slug in products));
+  const missing = slugs.filter((slug) => !products.has(slug));
   const missingKey = missing.join(",");
 
   useEffect(() => {
@@ -38,32 +37,27 @@ export function useCartProducts(slugs: string[]): CartProducts {
     Promise.allSettled(toFetch.map((slug) => getProduct(slug, controller.signal))).then((results) => {
       if (controller.signal.aborted) return;
 
-      const loaded: ProductsBySlug = {};
-      const failed: string[] = [];
-
-      results.forEach((result, index) => {
-        const slug = toFetch[index];
-        if (result.status === "fulfilled") loaded[slug] = result.value;
-        else failed.push(slug);
+      setProducts((current) => {
+        const loaded = new Map(current);
+        results.forEach((result, index) => {
+          loaded.set(toFetch[index], result.status === "fulfilled" ? result.value : undefined);
+        });
+        return loaded;
       });
-
-      setProducts((current) => ({ ...current, ...loaded }));
-      setFailedSlugs(failed);
     });
 
     return () => controller.abort();
   }, [missingKey, attempt]);
 
-  const failed = failedSlugs.some((slug) => missing.includes(slug));
+  const failed = slugs.some((slug) => products.has(slug) && products.get(slug) === undefined);
   const retry = useCallback(() => {
-    setProducts({});
-    setFailedSlugs([]);
+    setProducts(new Map());
     setAttempt((value) => value + 1);
   }, []);
 
   return {
     products,
-    loading: missing.length > 0 && !failed,
+    loading: missing.length > 0,
     failed,
     retry
   };

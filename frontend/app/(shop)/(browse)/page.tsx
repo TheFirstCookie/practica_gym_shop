@@ -34,19 +34,18 @@ export default async function Home({ searchParams }: HomeProps) {
   const filters = parseFilters(params);
   const page = parsePage(params);
 
-  // Independent requests, fetched in parallel. The hero always shows the top featured
-  // product, whatever filters the catalog below has.
+  // The default catalog already starts with the hero's featured product.
+  const featureFirst = !hasActiveFilters(filters) && page === 1;
   const [categories, featured, catalog] = await Promise.all([
     getCategories(),
-    listProducts({ pageSize: 1 }),
+    featureFirst ? null : listProducts({ pageSize: 1 }),
     listProducts({ brands: filters.brands, sort: filters.sort, page, pageSize: PAGE_SIZE })
   ]);
 
-  const hero = featured.data[0];
-  const totalProducts = featured.meta.pagination.total;
-  const brandCount = featured.meta.facets.brands.filter((brand) => brand.count > 0).length;
-  // The big featured tile only makes sense in the default order, on the first page.
-  const featureFirst = !hasActiveFilters(filters) && page === 1;
+  const heroCatalog = featured ?? catalog;
+  const hero = heroCatalog.data[0];
+  const totalProducts = heroCatalog.meta.pagination.total;
+  const brandCount = heroCatalog.meta.facets.brands.filter((brand) => brand.count > 0).length;
 
   return (
     <main>

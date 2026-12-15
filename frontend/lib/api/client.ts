@@ -93,7 +93,10 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
   if (!response.ok) throw await readError(response);
   if (response.status === 204) return undefined as T;
-  const payload: unknown = await response.json();
+  const payload: unknown = await response.json().catch((error: unknown) => {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  });
   if (!payload || typeof payload !== "object" || !("data" in payload)) {
     throw new ApiError(502, "invalid_response", "The server returned an invalid response. Try again later.");
   }

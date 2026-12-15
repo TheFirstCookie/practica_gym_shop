@@ -21,7 +21,7 @@ const PAGE_SIZE = 100;
 async function allProducts(): Promise<ProductSummary[]> {
   const products: ProductSummary[] = [];
   for (let page = 1; ; page++) {
-    const { data, meta } = await listProducts({ page, pageSize: PAGE_SIZE });
+    const { data, meta } = await listProducts({ page, pageSize: PAGE_SIZE, facets: false });
     products.push(...data);
     if (page >= meta.pagination.totalPages) return products;
   }
